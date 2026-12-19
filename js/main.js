@@ -9,44 +9,49 @@ const productDetailContainer = document.querySelector("#product-detail-container
 const wishlistCount = document.querySelector("#wishlist-count")                         // Wishlist Page
 const wishlistContainer = document.querySelector("#wishlist-container")
 
+const cartContainer = document.querySelector("#cart-container")                         // Cart Page
+
+const cartCount = document.querySelector("#cart-count")
+
 let wishListProducts = getItem("wishlist");
+let cartItems = getItem("cart");
 
 // ** WHy this Function in RenderProducts --> product.category --> gives Home-Decoration --> conver to Home Decoration
 function formatCategories(category) {
-    return category.replace("-", " ")
+  return category.replace("-", " ")
 }
-function convertToINR(price){
-    return (price * 97).toFixed(0)
+function convertToINR(price) {
+  return (price * 97).toFixed(0)
 }
 
 // Function getItem from LocalStorage based on Key
-function getItem(key){
-    return JSON.parse(localStorage.getItem(key)) || []
+function getItem(key) {
+  return JSON.parse(localStorage.getItem(key)) || []
 }
-function setItem(key, data){
-    return localStorage.setItem(key, JSON.stringify(data))
+function setItem(key, data) {
+  return localStorage.setItem(key, JSON.stringify(data))
 }
 
 async function fetchProducts(url) {
-    productsContainer.innerHTML = "Loading..."
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
-        renderProducts(data.products)
-    } catch (error) {
+  productsContainer.innerHTML = "Loading..."
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    renderProducts(data.products)
+  } catch (error) {
 
-    }
+  }
 }
 
 
 function renderProducts(data) {
-    productsContainer.innerHTML = ""
-    if (data.length > 0) {
-        data.forEach(product => {
-            let article = document.createElement("article")
-            article.className = "bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between hover:border-slate-300 hover:shadow-sm transition"
+  productsContainer.innerHTML = ""
+  if (data.length > 0) {
+    data.forEach(product => {
+      let article = document.createElement("article")
+      article.className = "bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between hover:border-slate-300 hover:shadow-sm transition"
 
-            let card = `
+      let card = `
               <div class="h-48 w-full flex items-center justify-center p-3 mb-4 bg-white">
                 <img src=${product.thumbnail}
                   alt=${product.title} class="max-h-full max-w-full object-contain" loading="lazy">
@@ -69,12 +74,12 @@ function renderProducts(data) {
                 </a>
               </div>
         `
-            article.innerHTML = card
-            productsContainer.append(article)
-        });
-    } else {
-        productsContainer.innerHTML = "Products Not Found.."
-    }
+      article.innerHTML = card
+      productsContainer.append(article)
+    });
+  } else {
+    productsContainer.innerHTML = "Products Not Found.."
+  }
 
 
 }
@@ -82,33 +87,33 @@ function renderProducts(data) {
 let allCategories = []
 
 async function fetchCategories() {
-    try {
-        const response = await fetch(CATEGORY_API);
-        const categories = await response.json();
+  try {
+    const response = await fetch(CATEGORY_API);
+    const categories = await response.json();
 
-        allCategories = [{ name: 'All', slug: "All", url: API }, ...categories]    // Why? to add 'All' Button
-        renderCategories()
-    } catch (error) {
+    allCategories = [{ name: 'All', slug: "All", url: API }, ...categories]    // Why? to add 'All' Button
+    renderCategories()
+  } catch (error) {
 
-    }
+  }
 }
 
 function renderCategories(defaultCategory = "All") {
-    categoryFilters.innerHTML = ""
+  categoryFilters.innerHTML = ""
 
-    allCategories.forEach(category => {
-        let button = document.createElement("button")
-        if (category?.slug === defaultCategory) {
-            button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-teal-700 text-white transition"
-        } else {
-            button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition"
-        }
-        button.type = "button"
-        button.textContent = category?.name
-        button.dataset.category = category?.slug
-        button.dataset.url = category?.url
-        categoryFilters.append(button)
-    })
+  allCategories.forEach(category => {
+    let button = document.createElement("button")
+    if (category?.slug === defaultCategory) {
+      button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-teal-700 text-white transition"
+    } else {
+      button.className = "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition"
+    }
+    button.type = "button"
+    button.textContent = category?.name
+    button.dataset.category = category?.slug
+    button.dataset.url = category?.url
+    categoryFilters.append(button)
+  })
 }
 
 // * Why this step has been done?
@@ -116,56 +121,56 @@ function renderCategories(defaultCategory = "All") {
 // where this same js file is linked so that there no error come that's why
 
 if (categoryFilters) {
-    categoryFilters.addEventListener('click', (e) => {
-        e.stopPropagation();
-        // console.log(e.target.type);             // "button" if clicked on buttons(given by us)
-        if (e.target.type) {
-            const text = e.target.dataset.category;
-            const api_url = e.target.dataset.url
-            renderCategories(text)
-            fetchProducts(api_url, text)
-        }
-    })
+  categoryFilters.addEventListener('click', (e) => {
+    e.stopPropagation();
+    // console.log(e.target.type);             // "button" if clicked on buttons(given by us)
+    if (e.target.type) {
+      const text = e.target.dataset.category;
+      const api_url = e.target.dataset.url
+      renderCategories(text)
+      fetchProducts(api_url, text)
+    }
+  })
 }
 
 if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-        e.preventDefault();
+  searchInput.addEventListener('input', (e) => {
+    e.preventDefault();
 
-        let value = searchInput.value
-        let url = `https://dummyjson.com/products/search?q=${value}`
-        fetchProducts(url)
-    })
+    let value = searchInput.value
+    let url = `https://dummyjson.com/products/search?q=${value}`
+    fetchProducts(url)
+  })
 }
 
 if (productsContainer) {
-    fetchProducts(API);
-    fetchCategories();
+  fetchProducts(API);
+  fetchCategories();
 }
 
-async function loadProductDetails(){
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');    
-    const url = `https://dummyjson.com/products/${id}`
+async function loadProductDetails() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  const url = `https://dummyjson.com/products/${id}`
 
-    productDetailContainer.innerHTML = "Loading..."
-    try{
-        const response = await fetch(url);
-        const data = await response.json();
-        renderProductDetails(data)
-    } catch(error){
+  productDetailContainer.innerHTML = "Loading..."
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    renderProductDetails(data)
+  } catch (error) {
 
-    }
+  }
 }
-function renderProductDetails(data){
-    console.log(data);
-    productDetailContainer.innerHTML = ""
+function renderProductDetails(data) {
+  console.log(data);
+  productDetailContainer.innerHTML = ""
 
-    if (data.message){                 // if data not present 
-        productDetailContainer.innerHTML = "Failed to load product Details"
-        return
-    }
-    productDetailContainer.innerHTML = `
+  if (data.message) {                 // if data not present 
+    productDetailContainer.innerHTML = "Failed to load product Details"
+    return
+  }
+  productDetailContainer.innerHTML = `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         
         <div class="bg-white border border-slate-200 rounded-lg p-8 flex items-center justify-center min-h-[350px] md:min-h-[440px]">
@@ -277,41 +282,59 @@ function renderProductDetails(data){
 
         </div>
       </div>`
-    
-    const addToWishListBtn = document.querySelector("#add-to-wishlist-btn")
-    // * Why i add this here..b/c it's created inside this function
-    addToWishListBtn.addEventListener('click', (e)=>{
-        e.preventDefault();
 
-        // wishListProducts.push(data);
-        // But on Refresh it will keep on generating new...store in local storage
-        wishListProducts = getItem("wishlist")
-        const existOrNot = wishListProducts.some(p=>p.id === data.id)
-        if (!existOrNot){
-            wishListProducts = [data, ...wishListProducts]
-            setItem('wishlist', wishListProducts)           // setting Item to localStorage
-        }
-        // console.log(wishListProducts);
-        // * After adding in wishlist we are not giving option here to remove..for remove have to remove from wishlist
-        updateWishListCount();
-    })
+  const addToWishListBtn = document.querySelector("#add-to-wishlist-btn")
+  const addToCartBtn = document.querySelector("#add-to-cart-btn")
+  // * Why i add this here..b/c it's created inside this function
+  addToWishListBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    addToWishList(data);
+    // console.log(wishListProducts);
+    // * After adding in wishlist we are not giving option here to remove..for remove have to remove from wishlist
+    updateWishListCount();
+  })
+
+  addToCartBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    addToCart(data);
+  })
 }
-if (productDetailContainer){
-    loadProductDetails();
+if (productDetailContainer) {
+  loadProductDetails();
 }
 
-function updateWishListCount(){
+function updateWishListCount() {
   wishlistCount.textContent = wishListProducts.length
 }
-updateWishListCount()
+updateWishListCount();
+
+function addToWishList(data) {
+  // wishListProducts.push(data);
+  // But on Refresh it will keep on generating new...store in local storage
+  wishListProducts = getItem("wishlist")
+  const existOrNot = wishListProducts.some(p => p.id === data.id)
+  if (!existOrNot) {
+    wishListProducts = [data, ...wishListProducts]
+    setItem('wishlist', wishListProducts)           // setting Item to localStorage
+  }
+}
 
 
-function loadWishListPage(){
+
+function updateCartCount() {
+  cartCount.textContent = cartItems.length
+}
+updateCartCount()
+
+
+function loadWishListPage() {
   wishlistContainer.innerHTML = ""
   const outerdiv = document.createElement("div")
-  if (wishListProducts.length>0){
+  if (wishListProducts.length > 0) {
     outerdiv.classList = "bg-white border border-slate-200 rounded-lg divide-y divide-slate-200 overflow-hidden shadow-sm"
-  } else{
+  } else {
     outerdiv.classList = "bg-white border border-slate-200 rounded-lg p-12 text-center max-w-md mx-auto my-8"
     outerdiv.innerHTML = `
         <div class="w-16 h-16 mx-auto mb-4 text-slate-300 flex items-center justify-center">
@@ -327,7 +350,7 @@ function loadWishListPage(){
       `
   }
   console.log(wishListProducts);
-  wishListProducts.forEach((p)=>{
+  wishListProducts.forEach((p) => {
     const innerdiv = document.createElement('div')
     const card = `
           <div class="p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-between">
@@ -353,6 +376,7 @@ function loadWishListPage(){
             <div class="flex items-center gap-3 w-full sm:w-auto shrink-0 justify-end">
               <button 
                 type="button" 
+                data-id=${p.id}
                 class="wishlist-add-cart-btn inline-flex items-center justify-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium py-2 px-4 rounded transition shadow-sm"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -381,22 +405,190 @@ function loadWishListPage(){
 
 }
 
-if (wishlistContainer){
+if (wishlistContainer) {
   loadWishListPage()
 }
 
 // * Remove from Wishlist
 // Event Delegation
-wishlistContainer.addEventListener('click', (e)=>{
-  const removeButton = e.target.closest(".wishlist-remove-btn")
-  const prodId = Number(removeButton.dataset.id);
-  // console.log(prodId);
-  // console.log(e.target.closest(".wishlist-remove-btn"));
-  if (removeButton){
-    wishListProducts = wishListProducts.filter((p)=>p.id !== prodId)
-    setItem("wishlist",wishListProducts)
-    console.log(wishListProducts);
+if (wishlistContainer) {
+  wishlistContainer.addEventListener('click', (e) => {
+    const removeButton = e.target.closest(".wishlist-remove-btn")
+    const addCartButton = e.target.closest(".wishlist-add-cart-btn")
+    // console.log(prodId);
+    // console.log(e.target.closest(".wishlist-remove-btn"));
+    if (removeButton) {
+      const prodId = Number(removeButton.dataset.id);
+      wishListProducts = wishListProducts.filter((p) => p.id !== prodId)
+      setItem("wishlist", wishListProducts)
+      // console.log(wishListProducts);
+      updateWishListCount();
+      loadWishListPage()
+    }
+
+    if (addCartButton) {
+      const prodId = Number(addCartButton.dataset.id);
+      const prodData = wishListProducts.find((p) => p.id === prodId)
+      addToCart(prodData)
+
+    }
+
+  })
+}
+
+function addToCart(data) {
+  if (cartItems.length) {
+    const isExist = cartItems.some((p) => p.id === data.id)
+    if (!isExist) {
+      cartItems = [data, ...cartItems]
+      setItem('cart', cartItems)
+    }
+  } else {
+    cartItems = [data]
+    setItem('cart', [data])
   }
-  updateWishListCount();
-  loadWishListPage()
-})
+  console.log(cartItems);
+  updateCartCount();
+}
+
+function loadCartDetails() {
+  if (!cartContainer) {                // prematurely return so that doesn't run for other cases
+    return;
+  }
+  const productCart = document.querySelector("#product-cart-container")
+  const emptyCart = document.querySelector("#empty-cart-container")
+
+  console.log(cartItems);
+  if (cartItems.length === 0) {
+    productCart.classList.add("hidden")
+    emptyCart.classList.remove("hidden")
+    return
+  }
+
+  emptyCart.classList.add("hidden")
+  productCart.classList.remove("hidden")
+  productCart.textContent = "";
+
+  const innerDiv1 = document.createElement("div")         // cartItems container
+  const innerDiv2 = document.createElement("div")        // checkout container
+
+  innerDiv1.classList = "lg:col-span-2 bg-white border border-slate-200 rounded-lg divide-y divide-slate-200 overflow-hidden shadow-sm"
+  innerDiv2.classList = "bg-white border border-slate-200 rounded-lg p-6 shadow-sm sticky top-24"
+
+  cartItems.forEach((p) => {
+    const div = document.createElement("div");
+    // div.textContent = ""
+    const card = `
+          <div class="p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-between">
+            <div class="flex items-center gap-4 w-full sm:w-auto flex-1 min-w-0">
+              <div
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-slate-200 rounded p-1.5 flex items-center justify-center shrink-0">
+                <img src=${p.thumbnail}
+                  alt=${p.title} class="max-h-full max-w-full object-contain">
+              </div>
+              <div class="min-w-0 flex-1">
+                <a href="/product-details.html?id=${p.id}"
+                  class="text-sm font-semibold text-slate-900 hover:text-teal-700 line-clamp-2 transition"
+                  title="Essence Mascara Lash Princess">
+                  ${p.title}
+                </a>
+                <p class="text-xs text-slate-500 mt-1">₹${convertToINR(p.price)} each</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto shrink-0">
+              <div class="flex items-center border border-slate-300 rounded bg-white">
+                <button type="button"
+                  class="cart-qty-minus p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-l transition"
+                  aria-label="Decrease quantity">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                  </svg>
+                </button>
+                <span class="w-8 text-center text-xs font-semibold text-slate-800 select-none">1</span>
+                <button type="button"
+                  class="cart-qty-plus p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-r transition"
+                  aria-label="Increase quantity">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="w-20 text-right">
+                <span class="text-sm font-bold text-slate-900">₹9.99</span>
+              </div>
+              <button type="button"
+                class="cart-wishlist-btn text-slate-400 hover:text-teal-700 p-1.5 rounded transition"
+                title="Add to Wishlist" aria-label="Add to Wishlist">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                  </path>
+                </svg>
+              </button>
+              <button type="button" class="cart-remove-btn text-slate-400 hover:text-red-600 p-1.5 rounded transition"
+                title="Remove from cart" aria-label="Remove item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                  </path>
+                </svg>
+              </button>
+            </div>
+          </div>`
+    div.innerHTML = card
+    innerDiv1.append(div)
+
+    // * Why we are using Event Listener for each independent cartItems rather than EventDelegation
+    // b/c it's wishlist/cartitems where number of childs are generally less so we can apply 
+    // Event Listener for independent
+    div.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const removeCartBtn = e.target.closest(".cart-remove-btn")
+      const cartWishlistBtn = e.target.closest(".cart-wishlist-btn")
+      if (removeCartBtn) {
+        cartItems = cartItems.filter((d) => d.id !== p.id)
+        setItem("cart", cartItems)
+        // console.log(wishListProducts);
+        updateCartCount();
+        loadCartDetails();
+      }
+      if(cartWishlistBtn){
+        addToWishList(p);
+        updateCartCount();
+      }
+
+    })
+  })
+
+  innerDiv2.innerHTML = `
+          <h2 class="text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-200">
+            Order Summary
+          </h2>
+
+          <div class="flex items-center justify-between text-base font-semibold text-slate-900 mb-6">
+            <span>Total Amount</span>
+            <span class="text-xl font-bold text-teal-700">₹89.97</span>
+          </div>
+
+          <button type="button" id="checkout-btn"
+            class="w-full bg-teal-700 hover:bg-teal-800 text-white font-medium py-3 px-4 rounded-md shadow-sm transition text-center">
+            Proceed to Checkout
+          </button>`
+
+  productCart.append(innerDiv1)
+  productCart.append(innerDiv2)
+
+
+
+}
+loadCartDetails()
+
+document.querySelectorAll
+
+if (cartContainer) {
+
+}
