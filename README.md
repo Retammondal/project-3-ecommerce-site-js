@@ -9,5 +9,5 @@ What this defer do...even after writing in head it will run this at last of cont
 I did in React --> not going to remember the steps but need to do
 2. Review Star based on Number...
 
-# ** What I will do for tomorrow?
-1. Implement incrememebt and decrememnt cart button work
+# ** Problem ?
+1. product details --> cart --> cart update quantity --> back by browser cart count still same...

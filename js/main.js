@@ -163,7 +163,9 @@ async function loadProductDetails() {
   }
 }
 function renderProductDetails(data) {
-  console.log(data);
+  const cartItem = cartItems.find((p) => p.id === data.id)        // * find dont' give error if no data present
+
+  // console.log(data);
   productDetailContainer.innerHTML = ""
 
   if (data.message) {                 // if data not present 
@@ -229,7 +231,7 @@ function renderProductDetails(data) {
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
             
-            <div class="flex items-center border border-slate-300 rounded-md bg-white w-fit">
+            <div id="cart-qty-div" class="hidden flex items-center border border-slate-300 rounded-md bg-white w-fit">
               <button 
                 type="button" 
                 id="qty-minus" 
@@ -242,7 +244,7 @@ function renderProductDetails(data) {
               </button>
 
               <span id="qty-value" class="w-12 text-center text-sm font-semibold text-slate-900 select-none">
-                1
+                ${cartItem ? cartItem.cartQuantity : 0}
               </span>
 
               <button 
@@ -285,6 +287,7 @@ function renderProductDetails(data) {
 
   const addToWishListBtn = document.querySelector("#add-to-wishlist-btn")
   const addToCartBtn = document.querySelector("#add-to-cart-btn")
+
   // * Why i add this here..b/c it's created inside this function
   addToWishListBtn.addEventListener('click', (e) => {
     e.preventDefault();
@@ -299,7 +302,46 @@ function renderProductDetails(data) {
     e.preventDefault();
 
     addToCart(data);
+    renderProductDetails(data);
   })
+
+  // Checking if product present in cart then will add Cart-buttons
+  
+  // cartItems = getItem('cart')
+  
+  if (cartItem) {
+    console.log(cartItem["cartQuantity"]);
+
+    const cartDiv = document.querySelector("#cart-qty-div")
+    cartDiv.classList.remove("hidden")
+
+    if (cartDiv) {
+      cartDiv.addEventListener('click', (e) => {
+        const increaseCart = e.target.closest("#qty-plus")
+        const decreaseCart = e.target.closest("#qty-minus")
+        if (increaseCart) {
+          cartItem["cartQuantity"] = cartItem['cartQuantity'] + 1;                 // * find give reference so if we modify -- will modify original
+          setItem('cart', cartItems)
+          renderProductDetails(data);
+        }
+        if (decreaseCart) {
+          if (cartItem.cartQuantity >= 1) {
+            cartItem.cartQuantity -= 1
+          }
+          if (cartItem.cartQuantity == 0) {
+            cartItems = cartItems.filter((d) => d.id !== data.id)
+            cartDiv.classList.add("hidden")
+            // console.log(wishListProducts);
+            updateCartCount();
+          }
+          loadCartDetails();
+          setItem("cart", cartItems)
+          renderProductDetails(data);
+        }
+      })
+    }
+  }
+
 }
 if (productDetailContainer) {
   loadProductDetails();
@@ -440,10 +482,12 @@ function addToCart(data) {
   if (cartItems.length) {
     const isExist = cartItems.some((p) => p.id === data.id)
     if (!isExist) {
+      data = { cartQuantity: 1, ...data }
       cartItems = [data, ...cartItems]
       setItem('cart', cartItems)
     }
   } else {
+    data = { cartQuantity: 1, ...data }
     cartItems = [data]
     setItem('cart', [data])
   }
@@ -475,9 +519,12 @@ function loadCartDetails() {
   innerDiv1.classList = "lg:col-span-2 bg-white border border-slate-200 rounded-lg divide-y divide-slate-200 overflow-hidden shadow-sm"
   innerDiv2.classList = "bg-white border border-slate-200 rounded-lg p-6 shadow-sm sticky top-24"
 
+  let cartTotal = 0
+
   cartItems.forEach((p) => {
     const div = document.createElement("div");
     // div.textContent = ""
+    cartTotal = cartTotal + Number(convertToINR(p.price * p.cartQuantity))
     const card = `
           <div class="p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 justify-between">
             <div class="flex items-center gap-4 w-full sm:w-auto flex-1 min-w-0">
@@ -505,7 +552,7 @@ function loadCartDetails() {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
                   </svg>
                 </button>
-                <span class="w-8 text-center text-xs font-semibold text-slate-800 select-none">1</span>
+                <span class="w-8 text-center text-xs font-semibold text-slate-800 select-none">${p.cartQuantity}</span>
                 <button type="button"
                   class="cart-qty-plus p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-r transition"
                   aria-label="Increase quantity">
@@ -516,7 +563,7 @@ function loadCartDetails() {
                 </button>
               </div>
               <div class="w-20 text-right">
-                <span class="text-sm font-bold text-slate-900">₹9.99</span>
+                <span class="text-sm font-bold text-slate-900">₹${convertToINR(p.price * p.cartQuantity)}</span>
               </div>
               <button type="button"
                 class="cart-wishlist-btn text-slate-400 hover:text-teal-700 p-1.5 rounded transition"
@@ -549,6 +596,8 @@ function loadCartDetails() {
       e.stopPropagation();
       const removeCartBtn = e.target.closest(".cart-remove-btn")
       const cartWishlistBtn = e.target.closest(".cart-wishlist-btn")
+      const increaseCart = e.target.closest(".cart-qty-plus")
+      const decreaseCart = e.target.closest(".cart-qty-minus")
       if (removeCartBtn) {
         cartItems = cartItems.filter((d) => d.id !== p.id)
         setItem("cart", cartItems)
@@ -556,12 +605,29 @@ function loadCartDetails() {
         updateCartCount();
         loadCartDetails();
       }
-      if(cartWishlistBtn){
+      if (cartWishlistBtn) {
         addToWishList(p);
         updateCartCount();
       }
-
+      if (increaseCart) {
+        p.cartQuantity += 1;
+        loadCartDetails();
+      }
+      if (decreaseCart) {
+        if (p.cartQuantity >= 1) {
+          p.cartQuantity -= 1
+        }
+        if (p.cartQuantity == 0) {
+          cartItems = cartItems.filter((d) => d.id !== p.id)
+          setItem("cart", cartItems)
+          // console.log(wishListProducts);
+          updateCartCount();
+        }
+        loadCartDetails();
+      }
+      setItem("cart", cartItems)
     })
+
   })
 
   innerDiv2.innerHTML = `
@@ -571,7 +637,7 @@ function loadCartDetails() {
 
           <div class="flex items-center justify-between text-base font-semibold text-slate-900 mb-6">
             <span>Total Amount</span>
-            <span class="text-xl font-bold text-teal-700">₹89.97</span>
+            <span class="text-xl font-bold text-teal-700">₹${cartTotal}</span>
           </div>
 
           <button type="button" id="checkout-btn"
