@@ -10,111 +10,281 @@
   <script src="js/main.js" defer></script>
 </head>
 
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
 
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
-    <div class="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
+<body class="min-h-screen bg-[#F8F9FB] text-[#20242C] antialiased">
 
-      <a href="index.html" class="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 shrink-0">
-        <svg class="w-6 h-6 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-        </svg>
-        <span>Store</span>
-      </a>
+  <!-- Top Announcement -->
+  <div class="bg-[#20242C] text-white text-center text-xs py-2.5 px-4">
+    Free shipping on selected orders. Shop your favourites today.
+  </div>
 
-      <div class="flex-1 max-w-md mx-2 sm:mx-6">
-        <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
+  <!-- Navbar -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+
+      <div class="h-[76px] flex items-center justify-between gap-8">
+
+        <!-- Logo -->
+        <a href="index.html" class="shrink-0">
+          <span class="text-2xl font-bold tracking-tight">
+            shop<span class="text-orange-600">.</span>mate
           </span>
-          <input type="text" id="search-input" placeholder="Search products..."
-            class="w-full pl-9 pr-4 py-1.5 text-sm bg-slate-100 border border-slate-300 rounded-md focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700 transition">
+        </a>
+
+        <!-- Search -->
+        <div class="hidden md:block flex-1 max-w-xl">
+          <div class="relative">
+
+            <input id="search-input" type="text" placeholder="Search products..."
+              class="w-full h-11 rounded-lg border border-gray-200 bg-gray-50 pl-4 pr-12 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition" />
+
+            <button type="button" aria-label="Search"
+              class="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-gray-500">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+            </button>
+
+          </div>
         </div>
+
+        <!-- Navigation Actions -->
+        <nav class="flex items-center gap-5 sm:gap-7">
+
+          <a href="wishlist.html"
+            class="flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600 transition">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+            </svg>
+
+            <span class="hidden sm:inline">Wishlist</span>
+
+            <span id="wishlist-count" class="text-xs bg-gray-100 rounded-full px-2 py-0.5">
+              0
+            </span>
+
+          </a>
+
+          <a href="cart.html" class="flex items-center gap-2 text-sm text-gray-600 hover:text-orange-600 transition">
+
+            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+            </svg>
+
+            <span class="hidden sm:inline">Cart</span>
+
+            <span id="cart-count" class="text-xs bg-orange-100 text-orange-700 rounded-full px-2 py-0.5">
+              0
+            </span>
+
+          </a>
+
+        </nav>
+
       </div>
 
-      <nav class="flex items-center gap-5 text-sm font-medium shrink-0">
-        <a href="index.html" class="text-teal-700 font-semibold hover:text-teal-800 transition">Home</a>
-        <a href="wishlist.html" class="text-slate-600 hover:text-teal-700 transition flex items-center gap-1.5">
-          <span>Wishlist</span>
-          <span id="wishlist-count"
-            class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold text-white bg-teal-700 rounded-full">2</span>
-        </a>
-        <a href="cart.html" class="text-slate-600 hover:text-teal-700 transition flex items-center gap-1.5">
-          <span>Cart</span>
-          <span id="cart-count"
-            class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold text-white bg-teal-700 rounded-full">3</span>
-        </a>
-      </nav>
+      <!-- Mobile Search -->
+      <div class="md:hidden pb-4">
+        <input id="mobile-search-input" type="text" placeholder="Search products..."
+          class="w-full h-10 rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-orange-500" />
+      </div>
 
     </div>
   </header>
 
-  <section class="bg-slate-100 border-b border-slate-200 py-12 px-4">
-    <div class="container mx-auto text-center max-w-2xl">
-      <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">Everyday Essentials</h1>
-      <p class="mt-3 text-slate-600 text-base sm:text-lg">Discover our curated collection of quality products at honest
-        prices.</p>
-    </div>
-  </section>
 
-  <main id="shop" class="flex-grow container mx-auto px-4 py-8">
-    <section class="mb-8" aria-label="Category Filters">
-      <div id="category-filters" class="flex flex-wrap items-center gap-2">
-        <!-- <button type="button"
-          class="px-4 py-1.5 rounded-md text-sm font-medium bg-teal-700 text-white transition">All</button> -->
-        <!-- 
-          <button type="button"
-          class="px-4 py-1.5 rounded-md text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">Beauty</button> 
-        -->
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-5 lg:px-8 w-full">
+
+    <!-- Welcome Section -->
+    <section class="pt-10 pb-8">
+
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+
+        <div>
+          <p class="text-sm font-medium text-orange-600 mb-2">
+            YOUR EVERYDAY SHOPPING DESTINATION
+          </p>
+
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">
+            Find what you need.
+          </h1>
+
+          <p class="mt-3 text-gray-500 text-sm sm:text-base">
+            Explore our collection of products, picked for everyday living.
+          </p>
+        </div>
+
+        <div class="text-sm text-gray-500">
+          Home / <span class="text-gray-900 font-medium">Shop</span>
+        </div>
+
       </div>
+
     </section>
 
-    <section aria-label="Product Catalog">
-      <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        Loading..
-        <!-- <article
-          class="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between hover:border-slate-300 hover:shadow-sm transition">
-          <div class="h-48 w-full flex items-center justify-center p-3 mb-4 bg-white">
-            <img src="https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp"
-              alt="Essence Mascara Lash Princess" class="max-h-full max-w-full object-contain" loading="lazy">
-          </div>
-          <div class="flex-grow flex flex-col">
-            <span class="text-xs font-semibold text-teal-700 uppercase tracking-wider mb-1">
-              beauty
-            </span>
-            <h2 class="font-semibold text-slate-900 text-sm mb-2 line-clamp-2" title="Essence Mascara Lash Princess">
-              Essence Mascara Lash Princess
-            </h2>
-            <div class="mt-auto pt-2">
-              <span class="text-lg font-bold text-slate-900">
-                ₹9.99
-              </span>
-            </div>
-            <a href="product-details.html"
-              class="mt-4 block w-full text-center bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium py-2 px-4 rounded transition">
-              View Details
+
+
+    <!-- Promotional Banner -->
+    <section class="mb-10">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 overflow-hidden rounded-xl bg-white border border-gray-200 shadow-sm">
+
+        <!-- Left Content -->
+        <div class="flex flex-col justify-center px-7 py-10 sm:px-10 lg:px-12">
+
+          <span class="text-xs font-semibold tracking-wider uppercase text-orange-600">
+            New arrivals
+          </span>
+
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight mt-4">
+            Something good
+            <span class="text-orange-600">starts here.</span>
+          </h2>
+
+          <p class="mt-4 text-sm text-gray-500 leading-relaxed max-w-md">
+            From everyday essentials to the latest finds,
+            explore products that make shopping a little easier.
+          </p>
+
+          <div class="mt-7">
+            <a href="#shop"
+              class="inline-flex items-center gap-2 bg-[#20242C] hover:bg-orange-600 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors">
+
+              Explore products
+
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+
             </a>
           </div>
-        </article>
-        -->
+
+          <p class="mt-7 text-xs text-gray-400">
+            Discover your next favourite product.
+          </p>
+
+        </div>
+
+        <!-- Right Image -->
+        <div class="relative min-h-[220px] md:min-h-[340px] overflow-hidden">
+
+          <img src="https://images.pexels.com/photos/5632391/pexels-photo-5632391.jpeg?auto=format&fit=crop&w=1200&q=85"
+            alt="Shopping collection and everyday products" class="absolute inset-0 w-full h-full object-full" />
+
+          <div class="absolute inset-0 bg-black/5"></div>
+
+          <div class="absolute top-5 right-5 bg-white/95 backdrop-blur-sm rounded-lg px-4 py-3 shadow-sm">
+
+            <p class="text-xs text-gray-500">
+              Your shopping destination
+            </p>
+
+            <p class="text-sm font-semibold mt-1">
+              Explore. Discover. Shop.
+            </p>
+
+          </div>
+
+        </div>
 
       </div>
+
+    </section>
+
+
+
+    <!-- Shop Section -->
+    <section id="shop" class="pb-16">
+
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">
+            All Products
+          </h2>
+
+          <p class="text-sm text-gray-500 mt-1">
+            Browse our available collection
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- Category Filters -->
+      <div class="mb-8 overflow-x-auto pb-2">
+
+        <div id="category-filters" class="flex items-center gap-2 min-w-max">
+          <!-- Categories generated through JavaScript -->
+        </div>
+
+      </div>
+
+
+      <!-- Products -->
+      <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+
+        <!-- Products generated through JavaScript -->
+
+      </div>
+
     </section>
 
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
-    <div class="container mx-auto px-4 text-center text-sm text-slate-500">
-      <p>©  2026 Store. All rights reserved.</p>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200">
+
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 py-10">
+
+      <div class="flex flex-col sm:flex-row justify-between gap-8">
+
+        <div>
+          <a href="index.html" class="text-2xl font-bold tracking-tight">
+            shop<span class="text-orange-600">.</span>mate
+          </a>
+
+          <p class="text-sm text-gray-500 mt-3 max-w-sm leading-relaxed">
+            A simple shopping experience for discovering
+            products you'll love.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-semibold mb-3">Explore</h3>
+
+          <div class="flex flex-col gap-2 text-sm text-gray-500">
+            <a href="index.html" class="hover:text-orange-600">Home</a>
+            <a href="wishlist.html" class="hover:text-orange-600">Wishlist</a>
+            <a href="cart.html" class="hover:text-orange-600">Shopping Cart</a>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="border-t border-gray-200 mt-9 pt-5 text-xs text-gray-400">
+        © 2026 shop.mate. Built as a JavaScript e-commerce project.
+      </div>
+
     </div>
+
   </footer>
 
 </body>
+
 
 </html>
