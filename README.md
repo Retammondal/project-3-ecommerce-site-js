@@ -13,41 +13,62 @@ I did in React --> not going to remember the steps but need to do
 1. product details --> cart --> cart update quantity --> back by browser cart count still same....
 
 # Proposed Structure : 
-ecommerce-store/
+
+shop-mate/
 │
 ├── index.html
 ├── product-details.html
 ├── cart.html
 ├── wishlist.html
 │
-├── assets/
-│   ├── images/
-│   └── icons/
-│
 ├── css/
-│   ├── style.css
-│   ├── components.css
-│   └── responsive.css
+│   └── style.css
 │
 ├── js/
 │   ├── main.js
 │   │
+│   ├── config/
+│   │   └── config.js
+│   │
 │   ├── services/
-│   │   └── productService.js
+│   │   └── api.js
 │   │
 │   ├── utils/
-│   │   ├── storage.js
 │   │   └── helpers.js
 │   │
-│   ├── components/
-│   │   ├── productCard.js
-│   │   └── notifications.js
+│   ├── storage/
+│   │   └── storage.js
+│   │
+│   ├── features/
+│   │   ├── products.js
+│   │   ├── cart.js
+│   │   └── wishlist.js
 │   │
 │   └── pages/
 │       ├── home.js
-│       ├── productDetails.js
-│       ├── cart.js
-│       └── wishlist.js
+│       ├── product-details.js
+│       ├── cart-page.js
+│       └── wishlist-page.js
 │
 ├── README.md
 └── .gitignore
+
+
+# Concepts :
+1. We should always use a api wehre all api calls will be put into function 
+    async function fetchCategories() {
+    try {
+        const response = await fetch(CATEGORY_API);
+        if (!response.ok){
+            throw new Error(`HTTP Error :, ${response.status}`)     ***
+        }
+        const categories = await response.json();
+        return categories
+    } catch (error) {
+        console.error("Failed to Fetch Product :", error)           ***
+        throw error                                                 ***
+    }
+    }
+
+# 22 Dec 26:
+Many things are pending tomorrow will review and separate all the repetitive things in separate folder & will make main.js primary

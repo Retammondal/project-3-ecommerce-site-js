@@ -1,8 +1,14 @@
-const API = "https://dummyjson.com/products?limit=0";
-const CATEGORY_API = "https://dummyjson.com/products/categories";
-const productsContainer = document.querySelector("#products-container")
-const categoryFilters = document.querySelector("#category-filters")
-const searchInput = document.querySelector("#search-input")
+import { formatCategories, convertToINR } from "./utils/helpers.js";
+import { getItem, setItem } from "./storage/storage.js";
+import { initHomePage } from "./pages/home.js"
+
+initHomePage();
+
+
+
+// const productsContainer = document.querySelector("#products-container")
+// const categoryFilters = document.querySelector("#category-filters")
+// const searchInput = document.querySelector("#search-input")
 
 const productDetailContainer = document.querySelector("#product-detail-container")      // Product page
 
@@ -16,216 +22,202 @@ const cartCount = document.querySelector("#cart-count")
 let wishListProducts = getItem("wishlist");
 let cartItems = getItem("cart");
 
-// ** WHy this Function in RenderProducts --> product.category --> gives Home-Decoration --> conver to Home Decoration
-function formatCategories(category) {
-  return category.replace("-", " ")
-}
-function convertToINR(price) {
-  return (price * 97).toFixed(0)
-}
-
-// Function getItem from LocalStorage based on Key
-function getItem(key) {
-  return JSON.parse(localStorage.getItem(key)) || []
-}
-function setItem(key, data) {
-  return localStorage.setItem(key, JSON.stringify(data))
-}
-
-async function fetchProducts(url) {
-  productsContainer.innerHTML = "Loading..."
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    renderProducts(data.products)
-  } catch (error) {
-
-  }
-}
 
 
-function renderProducts(data) {
-  productsContainer.innerHTML = ""
-  if (data.length > 0) {
-    data.forEach(product => {
-      let article = document.createElement("article")
-      article.className = "group bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col hover:shadow-md hover:border-gray-300 transition-all duration-200"
+// async function fetchProducts(url) {
+//   productsContainer.innerHTML = "Loading..."
+//   try {
+//     const response = await fetch(url);
+//     const data = await response.json();
+//     renderProducts(data.products)
+//   } catch (error) {
 
-      let card = `
-          <!-- Product Image -->
-          <div class="relative h-56 bg-gray-50 flex items-center justify-center p-5 overflow-hidden">
-
-            <img
-              src="${product.thumbnail}"
-              alt="${product.title}"
-              class="h-full w-full object-contain group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            >
-
-            <button
-              type="button"
-              class="product-wishlist-btn absolute top-3 right-3 w-9 h-9 bg-white rounded-full shadow-sm border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-500 hover:border-red-200 transition"
-              data-product-id="${product.id}"
-              aria-label="Add to wishlist"
-              title="Add to wishlist"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
-              </svg>
-            </button>
+//   }
+// }
 
 
-          </div>
+// function renderProducts(data) {
+//   productsContainer.innerHTML = ""
+//   if (data.length > 0) {
+//     data.forEach(product => {
+//       let article = document.createElement("article")
+//       article.className = "group bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col hover:shadow-md hover:border-gray-300 transition-all duration-200"
 
-          <!-- Product Information -->
-          <div class="flex flex-col flex-grow p-4">
+//       let card = `
+//           <!-- Product Image -->
+//           <div class="relative h-56 bg-gray-50 flex items-center justify-center p-5 overflow-hidden">
 
-            <!-- Category -->
-            <span class="text-xs font-medium text-orange-600 uppercase tracking-wide mb-2">
-              ${formatCategories(product.category)}
-            </span>
+//             <img
+//               src="${product.thumbnail}"
+//               alt="${product.title}"
+//               class="h-full w-full object-contain group-hover:scale-105 transition-transform duration-300"
+//               loading="lazy"
+//             >
 
-            <!-- Product Title -->
-            <h2
-              class="text-sm font-semibold text-gray-800 leading-5 line-clamp-2 min-h-10"
-              title="${product.title}"
-            >
-              ${product.title}
-            </h2>
-
-            <!-- Rating -->
-            <div class="flex items-center gap-2 mt-3">
-
-              <span class="text-amber-500 text-sm">★</span>
-
-              <span class="text-sm font-medium text-gray-700">
-                ${product.rating}
-              </span>
-
-              <span class="text-xs text-gray-400">
-                Customer rating
-              </span>
-
-            </div>
-
-            <!-- Price -->
-            <div class="mt-4 pt-3 border-t border-gray-100">
-
-              <span class="text-xl font-bold text-gray-900">
-                ₹${convertToINR(product.price)}
-              </span>
-
-            </div>
-
-            <!-- View Details -->
-            <a
-              href="product-details.html?id=${product.id}"
-              class="mt-4 block w-full text-center bg-[#20242C] hover:bg-orange-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
-            >
-              View Details
-            </a>
-
-          </div>
-        `
-
-      article.innerHTML = card
-      productsContainer.append(article)
-    });
-  } else {
-    productsContainer.innerHTML = "Products Not Found.."
-  }
+//             <button
+//               type="button"
+//               class="product-wishlist-btn absolute top-3 right-3 w-9 h-9 bg-white rounded-full shadow-sm border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-500 hover:border-red-200 transition"
+//               data-product-id="${product.id}"
+//               aria-label="Add to wishlist"
+//               title="Add to wishlist"
+//             >
+//               <svg
+//                 xmlns="http://www.w3.org/2000/svg"
+//                 width="19"
+//                 height="19"
+//                 viewBox="0 0 24 24"
+//                 fill="none"
+//                 stroke="currentColor"
+//                 stroke-width="1.8"
+//                 stroke-linecap="round"
+//                 stroke-linejoin="round"
+//               >
+//                 <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+//               </svg>
+//             </button>
 
 
-}
+//           </div>
 
-let allCategories = []
+//           <!-- Product Information -->
+//           <div class="flex flex-col flex-grow p-4">
 
-async function fetchCategories() {
-  try {
-    const response = await fetch(CATEGORY_API);
-    const categories = await response.json();
+//             <!-- Category -->
+//             <span class="text-xs font-medium text-orange-600 uppercase tracking-wide mb-2">
+//               ${formatCategories(product.category)}
+//             </span>
 
-    allCategories = [{ name: 'All', slug: "All", url: API }, ...categories]    // Why? to add 'All' Button
-    renderCategories()
-  } catch (error) {
+//             <!-- Product Title -->
+//             <h2
+//               class="text-sm font-semibold text-gray-800 leading-5 line-clamp-2 min-h-10"
+//               title="${product.title}"
+//             >
+//               ${product.title}
+//             </h2>
 
-  }
-}
+//             <!-- Rating -->
+//             <div class="flex items-center gap-2 mt-3">
 
-function renderCategories(defaultCategory = "All") {
-  categoryFilters.innerHTML = ""
+//               <span class="text-amber-500 text-sm">★</span>
 
-  allCategories.forEach(category => {
-    let button = document.createElement("button")
-    const isActive = (category?.slug === defaultCategory)
-    button.className = isActive
-      ? "px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white border border-orange-600 shadow-sm transition-colors duration-200 whitespace-nowrap"
-      : "px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-orange-400 hover:text-orange-600 transition-colors duration-200 whitespace-nowrap"
+//               <span class="text-sm font-medium text-gray-700">
+//                 ${product.rating}
+//               </span>
 
-    button.type = "button"
-    button.textContent = category?.name
-    button.dataset.category = category?.slug
-    button.dataset.url = category?.url
-    categoryFilters.append(button)
-  })
-}
+//               <span class="text-xs text-gray-400">
+//                 Customer rating
+//               </span>
 
-// * Why this step has been done?
-// categoryFilters, searchInput, productContainer may be this not present in other html file
-// where this same js file is linked so that there no error come that's why
+//             </div>
 
-if (categoryFilters) {
-  categoryFilters.addEventListener('click', (e) => {
-    e.stopPropagation();
-    // console.log(e.target.type);             // "button" if clicked on buttons(given by us)
-    if (e.target.type) {
-      const text = e.target.dataset.category;
-      const api_url = e.target.dataset.url
-      renderCategories(text)
-      fetchProducts(api_url, text)
-    }
-  })
-}
+//             <!-- Price -->
+//             <div class="mt-4 pt-3 border-t border-gray-100">
 
-if (searchInput) {
-  searchInput.addEventListener('input', (e) => {
-    e.preventDefault();
+//               <span class="text-xl font-bold text-gray-900">
+//                 ₹${convertToINR(product.price)}
+//               </span>
 
-    let value = searchInput.value
-    let url = `https://dummyjson.com/products/search?q=${value}`
-    fetchProducts(url)
-  })
-}
+//             </div>
 
-if (productsContainer) {
-  fetchProducts(API);
-  fetchCategories();
-}
+//             <!-- View Details -->
+//             <a
+//               href="product-details.html?id=${product.id}"
+//               class="mt-4 block w-full text-center bg-[#20242C] hover:bg-orange-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+//             >
+//               View Details
+//             </a>
 
-async function loadProductDetails() {
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get('id');
-  const url = `https://dummyjson.com/products/${id}`
+//           </div>
+//         `
 
-  productDetailContainer.innerHTML = "Loading..."
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    renderProductDetails(data)
-  } catch (error) {
+//       article.innerHTML = card
+//       productsContainer.append(article)
+//     });
+//   } else {
+//     productsContainer.innerHTML = "Products Not Found.."
+//   }
 
-  }
-}
+
+// }
+
+// let allCategories = []
+
+// async function fetchCategories() {
+//   try {
+//     const response = await fetch(CATEGORY_API);
+//     const categories = await response.json();
+
+//     allCategories = [{ name: 'All', slug: "All", url: API }, ...categories]    // Why? to add 'All' Button
+//     renderCategories()
+//   } catch (error) {
+
+//   }
+// }
+
+// function renderCategories(defaultCategory = "All") {
+//   categoryFilters.innerHTML = ""
+
+//   allCategories.forEach(category => {
+//     let button = document.createElement("button")
+//     const isActive = (category?.slug === defaultCategory)
+//     button.className = isActive
+//       ? "px-4 py-2 rounded-lg text-sm font-medium bg-orange-600 text-white border border-orange-600 shadow-sm transition-colors duration-200 whitespace-nowrap"
+//       : "px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 border border-gray-200 hover:border-orange-400 hover:text-orange-600 transition-colors duration-200 whitespace-nowrap"
+
+//     button.type = "button"
+//     button.textContent = category?.name
+//     button.dataset.category = category?.slug
+//     button.dataset.url = category?.url
+//     categoryFilters.append(button)
+//   })
+// }
+
+// // * Why this step has been done?
+// // categoryFilters, searchInput, productContainer may be this not present in other html file
+// // where this same js file is linked so that there no error come that's why
+
+// if (categoryFilters) {
+//   categoryFilters.addEventListener('click', (e) => {
+//     e.stopPropagation();
+//     // console.log(e.target.type);             // "button" if clicked on buttons(given by us)
+//     if (e.target.type) {
+//       const text = e.target.dataset.category;
+//       const api_url = e.target.dataset.url
+//       renderCategories(text)
+//       fetchProducts(api_url, text)
+//     }
+//   })
+// }
+
+// if (searchInput) {
+//   searchInput.addEventListener('input', (e) => {
+//     e.preventDefault();
+
+//     let value = searchInput.value
+//     let url = `https://dummyjson.com/products/search?q=${value}`
+//     fetchProducts(url)
+//   })
+// }
+
+// if (productsContainer) {
+//   fetchProducts(API);
+//   fetchCategories();
+// }
+
+// async function loadProductDetails() {
+//   const params = new URLSearchParams(window.location.search);
+//   const id = params.get('id');
+//   const url = `https://dummyjson.com/products/${id}`
+
+//   productDetailContainer.innerHTML = "Loading..."
+//   try {
+//     const response = await fetch(url);
+//     const data = await response.json();
+//     renderProductDetails(data)
+//   } catch (error) {
+
+//   }
+// }
 
 function renderProductDetails(data) {
   const cartItem = cartItems.find((p) => p.id === data.id)
