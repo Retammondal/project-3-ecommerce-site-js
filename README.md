@@ -70,5 +70,7 @@ shop-mate/
     }
     }
 
-# 22 Dec 26:
-Many things are pending tomorrow will review and separate all the repetitive things in separate folder & will make main.js primary
+# 23 dec 26:
+1. Two Bugs...
+    1. Will make filter to url based directly
+    2. when clicking on category filters page will auto take there...

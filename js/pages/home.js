@@ -200,17 +200,3 @@ export function initHomePage(){
   })
 }
 
-async function loadProductDetails() {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');
-    const url = `https://dummyjson.com/products/${id}`
-
-    productDetailContainer.innerHTML = "Loading..."
-    try {
-        const response = await fetch(url);
-        const data = await response.json();
-        loadHomeProducts(data)
-    } catch (error) {
-
-    }
-}
